@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SUMAQ STYLE</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f5f5f5;
+    }
+
+    /* HEADER */
+    header {
+      background: #111;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: center;
+      background: #333;
+      gap: 10px;
+    }
+
+    nav button {
+      background: none;
+      border: none;
+      color: white;
+      padding: 15px;
+      cursor: pointer;
+    }
+
+    nav button:hover {
+      background: #555;
+    }
+
+    /* BUSCADOR */
+    .buscador {
+      text-align: center;
+      padding: 10px;
+    }
+
+    input {
+      padding: 8px;
+      width: 250px;
+    }
+
+    /* GRID */
+    .productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 15px;
+      padding: 20px;
+    }
+
+    .producto {
+      background: white;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .producto img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    button.comprar {
+      background: green;
+      color: white;
+      border: none;
+      padding: 8px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    /* CARRITO */
+    .carrito {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 260px;
+      height: 100%;
+      background: white;
+      border-left: 2px solid #ccc;
+      padding: 10px;
+      overflow-y: auto;
+    }
+
+    .carrito h3 {
+      margin-top: 0;
+    }
+
+    .total {
+      font-weight: bold;
+      margin-top: 10px;
+    }
+
+    .btn-whatsapp {
+      background: #25D366;
+      color: white;
+      border: none;
+      padding: 12px;
+      width: 100%;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+
+  
+</head>
+<body>
+  <header>
+    <h1>SUMAQ STYLE 🛍️</h1>
+  </header>
+
+  <nav>
+    <button data-cat="ninos">Niños</button>
+    <button data-cat="damas">Damas</button>
+    <button data-cat="hombres">Caballeros</button>
+  </nav>
+
+  <div class="buscador">
+    <input type="text" id="buscar" placeholder="Buscar producto...">
+  </div>
+
+  <div id="productos" class="productos"></div>
+
+  <!-- CARRITO -->
+  <div class="carrito">
+    <h3>Carrito 🛒</h3>
+    <div id="listaCarrito"></div>
+    <div class="total" id="total"></div>
+
+    <button class="btn-whatsapp" onclick="enviarWhatsApp()">
+      Finalizar compra por WhatsApp 📲
+    </button>
+  </div>
+
+  <script>
+    const productos = [
+  {
+    nombre: 'Polo Niño',
+    precio: 25,
+    categoria: 'ninos',
+    imagen: 'https://imgur.com/HGh3I5w.jpg',
+  },
+  {
+    nombre: 'Pantalón Niño',
+    precio: 40,
+    categoria: 'ninos',
+    imagen: 'https://imgur.com/vLh2Bow.jpg',
+  },
+  {
+    nombre: 'Short Niño',
+    precio: 30,
+    categoria: 'ninos',
+    imagen: 'https://imgur.com/XuCLwDT.jpg',
+  },
+
+  {
+    nombre: 'Vestido',
+    precio: 50,
+    categoria: 'damas',
+    imagen: 'https://via.placeholder.com/200?text=Vestido',
+  },
+  {
+    nombre: 'Pantalón',
+    precio: 40,
+    categoria: 'damas',
+    imagen: 'https://via.placeholder.com/200?text=Pantalon',
+  },
+  {
+    nombre: 'Short',
+    precio: 30,
+    categoria: 'damas',
+    imagen: 'https://via.placeholder.com/200?text=Short',
+  },
+
+  {
+    nombre: 'Camisa',
+    precio: 20,
+    categoria: 'hombres',
+    imagen: 'https://via.placeholder.com/200?text=Camisa',
+  },
+  {
+    nombre: 'Polo',
+    precio: 30,
+    categoria: 'hombres',
+    imagen: 'https://via.placeholder.com/200?text=Polo',
+  },
+  {
+    nombre: 'Pantalón Jeans',
+    precio: 45,
+    categoria: 'hombres',
+    imagen: 'https://via.placeholder.com/200?text=Jeans',
+  },
+  {
+    nombre: 'Short',
+    precio: 24,
+    categoria: 'hombres',
+    imagen: 'https://via.placeholder.com/200?text=Short',
+  },
+];
+
+let categoriaActual = 'ninos';
+let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+function mostrarProductos() {
+  const contenedor = document.getElementById('productos');
+  const texto = document.getElementById('buscar').value.toLowerCase();
+  contenedor.innerHTML = '';
+
+  productos
+    .filter(
+      (p) =>
+        p.categoria === categoriaActual &&
+        p.nombre.toLowerCase().includes(texto),
+    )
+    .forEach((p) => {
+      const div = document.createElement('div');
+      div.classList.add('producto');
+
+      div.innerHTML = `
+            <img src="${p.imagen}">
+            <h3>${p.nombre}</h3>
+            <p>S/ ${p.precio}</p>
+            <button class="comprar">Agregar</button>
+          `;
+
+      div
+        .querySelector('button')
+        .addEventListener('click', () => agregarCarrito(p));
+      contenedor.appendChild(div);
+    });
+}
+
+document.querySelectorAll('nav button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    categoriaActual = btn.dataset.cat;
+    mostrarProductos();
+  });
+});
+
+document.getElementById('buscar').addEventListener('input', mostrarProductos);
+
+function agregarCarrito(producto) {
+  carrito.push(producto);
+  guardarCarrito();
+  renderCarrito();
+}
+
+function renderCarrito() {
+  const lista = document.getElementById('listaCarrito');
+  const total = document.getElementById('total');
+
+  lista.innerHTML = '';
+  let suma = 0;
+
+  carrito.forEach((p, i) => {
+    suma += p.precio;
+
+    const item = document.createElement('div');
+    item.innerHTML = `
+          ${p.nombre} - S/ ${p.precio}
+          <button onclick="eliminar(${i})">❌</button>
+        `;
+
+    lista.appendChild(item);
+  });
+
+  total.textContent = 'Total: S/ ' + suma;
+}
+
+function eliminar(index) {
+  carrito.splice(index, 1);
+  guardarCarrito();
+  renderCarrito();
+}
+
+function guardarCarrito() {
+  localStorage.setItem('carrito', JSON.stringify(carrito));
+}
+
+function enviarWhatsApp() {
+  if (carrito.length === 0) {
+    alert('El carrito está vacío');
+    return;
+  }
+
+  let mensaje = 'Hola, quiero comprar:%0A%0A';
+  let total = 0;
+
+  carrito.forEach((p) => {
+    mensaje += `- ${p.nombre} (S/ ${p.precio})%0A`;
+    total += p.precio;
+  });
+
+  mensaje += `%0ATotal: S/ ${total}`;
+
+  const numero = '51934685110'; //
+  const url = `https://wa.me/${numero}?text=${mensaje}`;
+
+  window.open(url, '_blank');
+}
+
+mostrarProductos();
+renderCarrito();
+
+  </script>
+</body>
+</html>
